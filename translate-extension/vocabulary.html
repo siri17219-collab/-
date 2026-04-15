@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生词本</title>
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --primary-light: #60a5fa;
+      --primary-dark: #2563eb;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-secondary: #64748b;
+      --border: #e2e8f0;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1::before {
+      content: '📚';
+    }
+
+    .stats {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+      border-color: var(--primary-light);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .word {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .phonetic {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-left: 8px;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+
+    .delete-btn:hover {
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    .context-section {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .context-label {
+      font-size: 11px;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .context-meaning {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .context-sentence {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .meanings-list {
+      margin-top: 8px;
+    }
+
+    .meaning-item {
+      margin-bottom: 10px;
+    }
+
+    .meaning-item:not(:last-child) {
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .pos {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-right: 8px;
+    }
+
+    .zh-meaning {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .example {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-top: 6px;
+      padding-left: 12px;
+      border-left: 2px solid var(--border);
+    }
+
+    .example-zh {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+      padding-left: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      font-size: 16px;
+    }
+
+    .empty-state .hint {
+      font-size: 13px;
+      margin-top: 8px;
+      color: #94a3b8;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-secondary);
+    }
+
+    .loading::after {
+      content: '...';
+      animation: dots 1.5s infinite;
+    }
+
+    @keyframes dots {
+      0%, 20% { content: '.'; }
+      40% { content: '..'; }
+      60%, 100% { content: '...'; }
+    }
+
+    .card-time {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 12px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>生词本</h1>
+      <span class="stats" id="stats">共 <span id="count">0</span> 个生词</span>
+    </header>
+    <div id="card-list" class="card-list">
+      <div class="loading">加载中</div>
+    </div>
+  </div>
+
+  <script>
+    const cardList = document.getElementById('card-list');
+    const countEl = document.getElementById('count');
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function formatTime(isoString) {
+      const date = new Date(isoString);
+      const now = new Date();
+      const diff = now - date;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      
+      if (days === 0) return '今天';
+      if (days === 1) return '昨天';
+      if (days < 7) return `${days} 天前`;
+      if (days < 30) return `${Math.floor(days / 7)} 周前`;
+      if (days < 365) return `${Math.floor(days / 30)} 个月前`;
+      return date.toLocaleDateString('zh-CN');
+    }
+
+    function renderCard(item) {
+      let html = '';
+      
+      html += `
+        <div class="card" data-id="${escHtml(item.id)}">
+          <div class="card-header">
+            <div>
+              <span class="word">${escHtml(item.word)}</span>
+              ${item.phonetic ? `<span class="phonetic">${escHtml(item.phonetic)}</span>` : ''}
+            </div>
+            <button class="delete-btn" title="删除" data-id="${item.id}">×</button>
+          </div>`;
+
+      // 语境释义
+      if (item.contextMeaning) {
+        html += `
+          <div class="context-section">
+            <div class="context-label">当前语境</div>
+            <div class="context-meaning">${escHtml(item.contextMeaning)}</div>
+            ${item.contextSentence ? `<div class="context-sentence">${escHtml(item.contextSentence)}</div>` : ''}
+          </div>`;
+      }
+
+      // 全部释义
+      if (item.meanings && item.meanings.length > 0) {
+        html += '<div class="meanings-list">';
+        const POS_ABBR = {
+          noun: 'n.', verb: 'v.', adjective: 'adj.', adverb: 'adv.',
+          pronoun: 'pron.', preposition: 'prep.', conjunction: 'conj.',
+          interjection: 'int.', article: 'art.', abbreviation: 'abbr.',
+        };
+        
+        item.meanings.forEach(m => {
+          const abbr = POS_ABBR[(m.pos || '').toLowerCase()] || m.pos || '';
+          if (m.zhMeanings && m.zhMeanings.length > 0) {
+            html += `
+              <div class="meaning-item">
+                <span class="pos">${escHtml(abbr)}</span>
+                <span class="zh-meaning">${m.zhMeanings.map(escHtml).join(' · ')}</span>
+                ${m.example ? `
+                  <div class="example">"${escHtml(m.example)}"</div>
+                  ${m.exampleZh ? `<div class="example-zh">${escHtml(m.exampleZh)}</div>` : ''}
+                ` : ''}
+              </div>`;
+          }
+        });
+        html += '</div>';
+      }
+
+      // 普通翻译（句子/短语）
+      if (item.translation && !item.meanings) {
+        html += `<div style="margin-top:8px;font-size:14px;color:var(--text);">${escHtml(item.translation)}</div>`;
+      }
+
+      if (item.createdAt) {
+        html += `<div class="card-time">收藏于 ${formatTime(item.createdAt)}</div>`;
+      }
+
+      html += '</div>';
+      return html;
+    }
+
+    function renderEmpty() {
+      return `
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+          </svg>
+          <p>生词本空空如也</p>
+          <p class="hint">在网页中选中文本并点击星标收藏</p>
+        </div>
+      `;
+    }
+
+    async function loadVocabulary() {
+      try {
+        const result = await chrome.storage.local.get('vocabulary');
+        const vocab = result.vocabulary || [];
+        countEl.textContent = vocab.length;
+        
+        if (vocab.length === 0) {
+          cardList.innerHTML = renderEmpty();
+        } else {
+          cardList.innerHTML = vocab.map(renderCard).join('');
+          // 绑定删除按钮事件
+          document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+              const id = e.target.dataset.id;
+              if (!confirm('确定要删除这个生词吗？')) return;
+              try {
+                const result = await chrome.storage.local.get('vocabulary');
+                let vocabulary = result.vocabulary || [];
+                vocabulary = vocabulary.filter(v => v.id !== id);
+                await chrome.storage.local.set({ vocabulary });
+                e.target.closest('.card').style.opacity = '0';
+                e.target.closest('.card').style.transform = 'translateX(-20px)';
+                setTimeout(() => loadVocabulary(), 200);
+              } catch (err) {
+                alert('删除失败');
+              }
+            });
+          });
+        }
+      } catch (err) {
+        console.error(err);
+        cardList.innerHTML = '<div class="empty-state"><p>加载失败: ' + err.message + '</p></div>';
+      }
+    }
+
+    loadVocabulary();
+  </script>
+</body>
+</html>

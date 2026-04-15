@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "划词翻译",
+  "version": "1.1.0",
+  "description": "选中网页文字，旁边出现绿点，悬停即可翻译；支持收藏生词至生词本",
+  "permissions": ["storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "划词翻译"
+  },
+  "page_action": {
+    "default_title": "生词本"
+  }
+}

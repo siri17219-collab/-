@@ -1,0 +1,30 @@
+/* 划词翻译扩展 - 注入到页面的样式 */
+
+/* 旋转动画（loading 指示器） */
+@keyframes __tr_spin__ {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* 气泡出现动画 */
+@keyframes __tr_fadein__ {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 绿点悬停放大 */
+#__trdot__:hover {
+  transform: scale(1.3) !important;
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.65) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+/* 气泡出现动画 */
+#__trbubble__ {
+  animation: __tr_fadein__ 0.15s ease !important;
+}
+
+/* loading 旋转 */
+#__trbubble__ .__tr_spin__ {
+  animation: __tr_spin__ 0.8s linear infinite !important;
+}
